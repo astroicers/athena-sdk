@@ -13,6 +13,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/); versioning: [SemVer](ht
   - Data types: `Fact`, `FactValue`, `PhaseContext`, `OperationId`, `OodaIterationId`,
     `ExecutionOutcome`, `AthenaError`, `ErrorClass`, and scorer/selector supporting types
     (`AttackCapability`, `SelectionContext`, `ScoreContribution`, `SelectionTrace`, …).
+- Runnable examples (each depends only on `athena-sdk`, no core crates):
+  `quiet_scorer`, `weighted_scorer`, `multi_factor_scorer` (`CapabilityScorer`s),
+  `composite_selector` (a custom `CapabilitySelector` composing scorers), and
+  `decision_engine_concept` (illustrative `DecisionEngine` shape — full integration is roadmap).
+- Compile-time contract witness for `DecisionEngine` (name/run_iteration/abort) in
+  `tests/surface.rs`, matching the existing `CapabilityScorer`/`CapabilitySelector` witnesses.
+
+_No contract-surface change: examples, tests, and docs only._
 
 ### Notes
 - **Phase 2 canonical** — the v0.1 types are now DEFINED in this crate; `athena-sdk` is a

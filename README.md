@@ -90,9 +90,13 @@ impl CapabilityScorer for MyScorer {
 canonical 後 `athena-sdk` 是零 `athena-*` 依賴的獨立 crate，clone 就能編、測、跑：
 
 ```bash
-cargo build                        # 零 athena-* 依賴，獨立編譯
-cargo test                         # 契約 + 邊界(零 athena-*) + 表面見證測試
-cargo run --example quiet_scorer   # 跑一個決策模組，看它否決「吵」的能力
+cargo build                                  # 零 athena-* 依賴，獨立編譯
+cargo test                                   # 契約 + 邊界(零 athena-*) + 表面見證測試
+cargo run --example quiet_scorer             # 決策模組：否決「吵」的能力
+cargo run --example weighted_scorer          # 多信號加權加總成單一分數
+cargo run --example multi_factor_scorer      # 多因子：weight 可加總 vs veto 硬排除
+cargo run --example composite_selector       # 自訂 CapabilitySelector：組合多個 scorer
+cargo run --example decision_engine_concept  # DecisionEngine 契約形狀（illustrative）
 ```
 
 `cargo run --example quiet_scorer` 的輸出：
@@ -105,6 +109,18 @@ athena-sdk example — CapabilityScorer `quiet_preference`
 
 → 外部模組只依賴 athena-sdk（零 athena-*）就能決定「打哪個」。
 ```
+
+## 三種可替換模組
+
+依契約 trait 實作，你的模組就能替換 / 疊加進 Athena 的決策層——只依賴 `athena-sdk`、不需核心源碼。每個都有可跑的完整範例（`cargo run --example <name>`）：
+
+| Trait | 你決定什麼 | 範例 |
+|-------|-----------|------|
+| `CapabilityScorer` | 單一候選的分數貢獻：`weight`（加總）、`veto`（硬排除）、`reason`（進 trace） | `quiet_scorer`、`weighted_scorer`、`multi_factor_scorer` |
+| `CapabilitySelector` | 如何在候選中選一個——可組合多個 scorer、產出可解釋的 `SelectionTrace` | `composite_selector` |
+| `DecisionEngine` | 整個 OODA 決策迴圈（可整體熱抽換）；完整執行整合需沙箱 / 協定化環境（roadmap） | `decision_engine_concept` |
+
+上方「快速開始」示範了 `CapabilityScorer` 的最小實作；`composite_selector` 進一步示範第三方如何自訂整個選擇策略。編好的模組經信任夥伴流程組進選擇層（純函式 scorer/selector 未來可走 WASM 沙箱達成零核心源碼載入，roadmap）。
 
 ## 版本與相容
 
